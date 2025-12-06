@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --pink: #ff4f9d;
+      --white: #ffffff;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ margin:0; height:100%; font-family:'Poppins'; overflow:hidden; background:#000; }
+
+    /* ✔ BODY background removed — this is the fix */
+    body{
+      display:flex; 
+      align-items:center; 
+      justify-content:center;
+      padding:20px;
+    }
+
+    #backgroundLayer{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      overflow:hidden;
+    }
+
+    #backgroundLayer::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:url('background.jpg') center/cover no-repeat fixed;
+      filter:none;
+      transition:filter 1s ease;
+    }
+
+    /* MAIN CARD */
+    .card{
+      width:100%; max-width:720px;
+      background: rgba(245, 245, 220, 0.9);
+      padding:32px;
+      border-radius:20px;
+      box-shadow:0 10px 40px rgba(0,0,0,0.25);
+      position:absolute;
+      top: 100px;
+      left: 930px;
+      width: 600px;
+      text-align:center;
+      z-index: 10;
+    }
+
+    .question{
+      font-size:1.3rem;
+      color: #d94f96;
+      font-weight:600;
+    }
+
+    input[type=text]{
+      margin-top:14px;
+      width:100%; max-width:520px;
+      padding:12px 14px;
+      border-radius:10px;
+      border:2px solid #ffd6ea;
+      outline:none;
+      font-size:1rem;
+      color: #4b3b2a;
+    }
+
+    button{
+      cursor:pointer;
+      border:0;
+      padding:12px 22px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:1rem;
+    }
+
+    .btn-next{ background:var(--pink); color:white; }
+
+    .error{
+      margin-top:10px;
+      color: #ff4f9d;
+      font-weight:600;
+      display:none;
+    }
+
+    /* LOVE RAIN */
+    .drop{
+      position:absolute;
+      color:white;
+      font-weight:700;
+      font-size: clamp(14px, 3vw, 32px);
+      animation: float linear forwards;
+      text-shadow:0 0 12px var(--pink);
+      white-space:nowrap;
+      opacity:0;
+      will-change: transform;
+    }
+
+    @keyframes float{
+      0%{ opacity:0; transform: translate(0,0) rotate(0deg); }
+      10%{ opacity:1; }
+      90%{ opacity:1; }
+      100%{ opacity:0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="backgroundLayer"></div>
+
+  <div class="card" id="card">
+    <h1 style="color:var(--pink); margin-top:0;">M.y D.e.a.r.e.s.t ❤️</h1>
+
+    <div id="questionBox" class="question"></div>
+
+    <input id="answer" type="text" placeholder="Your answer..." />
+    <div id="error" class="error">haaah bachhe 😱 </div>
+
+    <div style="margin-top:20px;">
+      <button class="btn-next" id="nextBtn">Next</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "When was our first kiss(DD/MM/YYYY)?", answer: "03/01/2025" },
+      { text: "What is the color of mi amor's eyes?", answer: "brown" },
+      { text: "Whats my babyshhh cup size?", answer: "world cup" },
+      { text: "My 'Ranjheya'?", answer: "kittu" },
+      { text: "Say the four magical words", answer: "i love you ishhu" }
+    ];
+
+    let index = 0;
+    const qBox = document.getElementById('questionBox');
+    const ans = document.getElementById('answer');
+    const nextBtn = document.getElementById('nextBtn');
+    const error = document.getElementById('error');
+    const card = document.getElementById('card');
+
+    function loadQuestion(){
+      qBox.textContent = questions[index].text;
+      ans.value = "";
+      error.style.display = "none";
+    }
+
+    nextBtn.addEventListener('click', () =>{
+      const correct = questions[index].answer.toLowerCase();
+      const given = ans.value.trim().toLowerCase();
+
+      if(given !== correct){
+        error.style.display = "block";
+        return;
+      }
+
+      index++;
+      if(index < questions.length){
+        loadQuestion();
+      } else {
+        card.style.display = "none";
+        startLoveRain();
+      }
+    });
+
+    function startLoveRain(){
+      document.querySelector('#backgroundLayer::before');
+      document.querySelector('#backgroundLayer').style.filter = 'blur(10px)';
+      document.querySelector('#backgroundLayer').querySelector('::before');
+
+      const beforeLayer = document.querySelector('#backgroundLayer').children[0];
+      document.querySelector('#backgroundLayer').style.filter = 'blur(10px)';
+
+      const fallDuration = 12000;
+      const spawnInterval = 200;
+      const fadeSize = 20;
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+
+      function createDrop(){
+        const drop = document.createElement('div');
+        drop.className = 'drop';
+        drop.textContent = 'I TOO LOVE YOU KITTU';
+        drop.style.fontSize = fadeSize + 'px';
+
+        const dx = Math.random()*screenWidth - screenWidth/2;
+        const dy = Math.random()*screenHeight - screenHeight/2;
+        const rot = (Math.random()*40 -20) + 'deg';
+
+        drop.style.setProperty('--dx', dx+'px');
+        drop.style.setProperty('--dy', dy+'px');
+        drop.style.setProperty('--rot', rot);
+
+        drop.style.left = Math.random()*100 + 'vw';
+        drop.style.top = Math.random()*100 + 'vh';
+        drop.style.animationDuration = fallDuration + 'ms';
+
+        document.body.appendChild(drop);
+
+        setTimeout(()=> drop.remove(), fallDuration + 2000);
+      }
+
+      setInterval(createDrop, spawnInterval);
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
